@@ -1,33 +1,33 @@
-# GlideinWMS Coding Style Guidelines
+<!-- GlideinWMS Coding Style Guidelines -->
 
 GlideinWMS uses mainly Python (Python 3) and Shell (Bash).
 The goal of this style guide is to help produce clear, consistent, and correct code.
 
-## Python Style Guide
+# Python Style Guide
 
 We have based our Python guidelines on the [Google Python Style Guidelines](https://google.github.io/styleguide/pyguide.html)
 which are themselves based on [PEP 8](https://www.python.org/dev/peps/pep-0008).
 The [Black code formatter](https://github.com/psf/black) is also applied to the code to further improve consistency.
 
-### Modifications to the Google style guidelines
+## Modifications to the Google style guidelines
 
-#### 3.9 Classes
+### 3.9 Classes
 
 In Python 3, classes implicitly inherit from `object`, so there is no need to do this explicitly.
 
-### Additions to the Google style guidelines
+## Additions to the Google style guidelines
 
-#### Getters/setters 
+### Getters/setters 
 
 In classes that maintain no invariants, use public instance variables, and do not write accessor (getter/setter) methods.
 
-#### Private members/data 
+### Private members/data 
 
 In classes that maintain one or more invariants, use a single underscore to mark data as private.
 While this is only a notational indication, not enforced by the Python interpreter, it makes it clear to the user
 what is intended for use outside the class, and what is not.
 
-#### Imports 
+### Imports 
 
 Do
 ```
@@ -44,7 +44,7 @@ and never:
 from glideinwms.factory.glideFactoryLib import *
 ```
 
-## Loops/conditional statements 
+### Loops/conditional statements 
 
 Reinforcing [3.14](https://google.github.io/styleguide/pyguide.html#314-statements). Generally only one statement per line. Loops/conditional blocks should not be one-liners:
 
@@ -66,7 +66,7 @@ for _ in range(10): baz()
 
 ```
 
-#### Class names 
+### Class names 
 
 Following PEP8 CamelStyle class names. No underscores. If the class name should contain an acronym capitalize only the first letter, like so:
 ```
@@ -75,7 +75,7 @@ class FactoryPidSupport(pidSupport.PidSupport):
 
 (this is mostly for uniformity and better readability) 
 
-### Python Documentation
+## Python Documentation
 
 Document your code so we can easily generate API documentation using `epydoc`.
 Refer to http://epydoc.sourceforge.net/epytext.html for EpyText documentation.
@@ -119,16 +119,16 @@ def fetch_bigtable_rows(big_table, keys, other_silly_variable=None):
 Type annotation is preferred, especially for Python 3. Anyway types can be added also to the docstring, e.g. `arg1 (int): Description of arg1`
 
 
-## Shell Coding Guide
+# Shell Coding Guide
 
 We have based our Shell guidelines on the [Google Shell Style Guide](https://google.github.io/styleguide/shellguide.html).
 The [Chromium OS Shell Style Guidelines \[go/cros-shstyle\]](https://chromium.googlesource.com/chromiumos/docs/+/HEAD/styleguide/shell.md) add some nice tidbits.
 
 Unit tests with [Bats](https://github.com/bats-core/bats-core) are highly recommended and are easier if everything is isolated in functions and a single conditional call of main is at the end.
 
-### Modifications to the Google style guidelines
+## Modifications to the Google style guidelines
 
-#### 7.1 Function names
+### 7.1 Function names
 
 Avoid the `function` keyword, use a function name immediately followed by parenthesis:
 ```shell
@@ -153,9 +153,9 @@ mypackage::my_func() {
 }
 ```
 
-### Additions to the Google style guidelines
+## Additions to the Google style guidelines
 
-#### Conditional main calling
+### Conditional main calling
 
 [Bats](https://github.com/bats-core/bats-core) is a [TAP](https://testanything.org/)-compliant testing framework for Bash.
 Bats is importing (sourcing) your shell scripts. 
@@ -167,7 +167,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 ```
 
-#### Options and arguments parsing
+### Options and arguments parsing
 
 Options and arguments passing when not trivial should happen via [getopts](https://man7.org/linux/man-pages/man1/getopts.1p.html).
 [Here](https://stackoverflow.com/questions/16483119/an-example-of-how-to-use-getopts-in-bash) is an example.
