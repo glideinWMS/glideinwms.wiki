@@ -131,6 +131,6 @@ upstream        https://github.com/glideinWMS/glideinwms.git (fetch)
 upstream        no_push (push)
 ```
 
- 
+GitHub pull requests and different history resolution apply here as well.
 
   
