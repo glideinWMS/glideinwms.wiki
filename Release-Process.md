@@ -31,23 +31,23 @@ The steps below can be divided in 6 parts:
 - Communicating the release
 
 More in detail:
-* Choose the correct release branch (master, branch_v...)
-* Make the changes and test them. E.g. make sure that the branches of the resolved tickets in Redmine have been merged to the release branch
-* Update the tags file with the release notes and release version (@glideinwms/doc/tags.txt@)
-* Update the documentation pages @glideinwms/doc/download.html@ (including possible links to the release tarballs)
-* Update the tags in @glideinwms/doc/tags.yaml@ and use @process_tags@ to update @glideinwms/doc/tags.txt@ and @glideinwms/doc/history.html@
-<pre>
-# edit the tags in YAML format, append at the end even if the order is not important
-vi doc/tags.yaml
-python3 build/py3tools/process_tags yaml2txt doc/tags.yaml doc/tags.txt
-cat doc/tags_old.txt >> doc/tags.txt
-# now you can check tags.txt
-less doc/tags.txt
-# change the history file
-python3 build/py3tools/process_tags yaml2history doc/tags.yaml
-mv doc/history.html.new.html doc/history.html
-</pre>
-* Create the checksum files and release tarballs for your release. Run the command below giving the release version, --source-dir=&lt;path to glideinwms code&gt; and --release-dir=&lt;path to create release related files&gt;. Release tarballs will be created in &lt;path to create release related files&gt;/v3_6_2/ 
+- Choose the correct release branch (master, branch_v...)
+- Make the changes and test them. E.g. make sure that the branches of the resolved tickets in Redmine have been merged to the release branch
+- Update the tags file with the release notes and release version (@glideinwms/doc/tags.txt@)
+- Update the documentation pages @glideinwms/doc/download.html@ (including possible links to the release tarballs)
+- Update the tags in @glideinwms/doc/tags.yaml@ and use @process_tags@ to update @glideinwms/doc/tags.txt@ and @glideinwms/doc/history.html@
+  ```
+  # edit the tags in YAML format, append at the end even if the order is not important
+  vi doc/tags.yaml
+  python3 build/py3tools/process_tags yaml2txt doc/tags.yaml doc/tags.txt
+  cat doc/tags_old.txt >> doc/tags.txt
+  # now you can check tags.txt
+  less doc/tags.txt
+  # change the history file
+  python3 build/py3tools/process_tags yaml2history doc/tags.yaml
+  mv doc/history.html.new.html doc/history.html
+  ```
+- Create the checksum files and release tarballs for your release. Run the command below giving the release version, --source-dir=&lt;path to glideinwms code&gt; and --release-dir=&lt;path to create release related files&gt;. Release tarballs will be created in &lt;path to create release related files&gt;/v3_6_2/ 
 <pre>
 # For example for release v3_6_2, off master, run the command below. MAKE SURE TO USE ABSOLUTE PATHS for source and release (or relative to where you are when running the script)
 /tmp/release/glideinwms/build/ReleaseManager/release.py \
