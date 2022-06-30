@@ -1,6 +1,8 @@
-# GlideinWMS Development Workflow
+<!-- GlideinWMS Development Workflow -->
 
-### Fork `glideinWMS/glideinwms` repository
+# Main development
+
+## Fork `glideinWMS/glideinwms` repository
 
 Create a fork of the main GitHub repo that you can work from (i.e. click on the fork button towards the upper right corner of this page).  Then, clone that fork to your workspace:
 
@@ -31,7 +33,7 @@ And you can run manually pre-commit on all files:
 $ pre-commit run --all-files
 ```
 
-### Develop on your branch
+## Develop on your branch
 
 Remember to periodically sync your copy with the main GitHub repo (glideinWMS/glideinwms).  This can be done using pull requests in your fork on GitHub (merge glideinWMS/glideinwms into your fork) or locally from the command line:
 ```console
@@ -76,13 +78,13 @@ Then push to the remote:
 $ git push origin <my branch> 
 ```
 
-### GitHub pull requests and reviews
+## GitHub Pull Requests and Reviews
 
 Once your commit has been pushed to your GitHub fork, you will be able to open a Pull Request(PR).  Git should suggest you an URL to copy in your browser to open a PR. Open creating the PR (ensuring that the code is to be merged into the main glideinWMS/glideinwms repository), a review process will begin where fellow `glideinwms` developers will comment on your code and suggest whether it should be adjusted.
 
 After a successful review, the code librarian will merge your PR into the main GitHub repository.
 
-### Resolving different `git` histories
+## Resolving different `git` histories
 
 After your PR is merged, you may find that your forked repository shows a different commit history than the upstream repo.  This can especially happen if you made any commits to your local or forked main branch during a pull request: multiple commits in the PR may all get squashed into one single commit or rebased when the PR is merged.  The next time you want to resync your main (`master`) branch, you might have to either 
 
