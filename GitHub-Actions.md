@@ -26,12 +26,12 @@ To use the REST API (e.g. from the browser, or curl so you can authenticate) and
 
 Other links:
 - CI examples (for Javascript):
- - https://mauricius.dev/run-and-debug-github-actions-locally/
- - https://yonatankra.com/how-to-test-github-actions-locally-using-act/
+  - https://mauricius.dev/run-and-debug-github-actions-locally/
+  - https://yonatankra.com/how-to-test-github-actions-locally-using-act/
 - Here to build and test Python, with some interesting examples, including a code matrix (run on multiple versions of Python 3):
- - https://docs.github.com/en/free-pro-team@latest/actions/guides/building-and-testing-python
+   - https://docs.github.com/en/free-pro-team@latest/actions/guides/building-and-testing-python
 - interesting actions:
- - https://github.com/sdras/awesome-actions
+  - https://github.com/sdras/awesome-actions
 - GitHub actions advent calendar (good resource to learn about actions)
- - https://www.edwardthomson.com/blog/github_actions_advent_calendar.html
+  - https://www.edwardthomson.com/blog/github_actions_advent_calendar.html
 
