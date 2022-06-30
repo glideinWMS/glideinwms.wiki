@@ -11,19 +11,18 @@ Artifacts and caches can be used to pass data between jobs and different executi
 https://github.com/actions/toolkit/tree/main/packages
 https://github.com/actions/download-artifact
 
-act is a tool to run the actions locally
-https://github.com/nektos/act
+[act](https://github.com/nektos/act) is a tool to run the actions locally.
 
-There 2 difficult steps about getting act going:
+There 2 difficult steps to getting act going:
 1. a bug where it is not finding the correct version of code/actions: https://github.com/nektos/act/pull/433 https://github.com/nektos/act/issues/311
 1. picking the docker image to use for the runner, something close to the one used by GitHub, with all the needed software installed and that can run the actions. The act provided one is not working (it does not have even git installed.
 
-Here workflow commands (set output, environment, ...), needed because steps are in different processes:
-https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-commands-for-github-actions#set-an-environment-variable-set-env
+[Here](https://docs.github.com/en/free-pro-team@latest/actions/reference/workflow-commands-for-github-actions#set-an-environment-variable-set-env) are workflow commands (set output, environment, ...) needed because steps are in different processes.
 
 To use the REST API (e.g. from the browser, or curl so you can authenticate) and set a token:
-https://docs.github.com/en/free-pro-team@latest/rest/guides/getting-started-with-the-rest-api
-https://github.com/settings/tokens
+- https://docs.github.com/en/free-pro-team@latest/rest/guides/getting-started-with-the-rest-api
+- https://github.com/settings/tokens
+- [GitHub CLI](https://cli.github.com/) will ease setup and renewal of tokens
 
 Other links:
 - CI examples (for Javascript):
