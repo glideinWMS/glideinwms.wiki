@@ -1,14 +1,31 @@
 <!-- GlideinWMS Release Process -->
 
+# Release binaries and documentation
+
+GlideinWMS releases are tagged and built off the GitHub hosted source code.
+Once a release is tagged, everyone can build the binaries using the included ReleaseManager tool.
+This release process is all internal to GlideinWMS.
+
+GlideinWMS is distributed via OSG and those releases follow the internal one, coordinated by the GlideinWMS team.
+OSG can provide also additional builds with patches added on the OSG servers.
+
+## Release binaries
+Release binaries are hosted in OSG's yum repositories and built using the OGG Koji server
+
+## Current WEB Area
+Contains documentation releases. It is hosted in Fermilab's central web server, accessible via `fnalu` or mountable by other systems: `/web/sites/glideinwms.fnal.gov/htdocs/`
+
+## bigfiles
+GlideinWMS uses an extenison to handle big binary files that should not be hosted in Git (or on GitHub).
+Be aware of the `bigfiles` commands.
+
+
 # Making a Glideinwms Release
 
 Releases are products for the GlideinWMS users (Factory and Frontend operators). These are:
-- GlideinWMS releases (full releases via RPM and tarball, identified by a unique by a Major.Minor.Patch version number)
+- GlideinWMS releases (full releases via RPM, identified by a unique by a Major.Minor.Patch version number)
 - GlideinWMS patches (drop-in replacements or patch files for existing production releases)
-
-## Current WEB Area
-
-Contains documentation releases. It is hosted in Fermilab's central web server, accessible via `fnalu` or mountable by other systems: `/web/sites/glideinwms.fnal.gov/htdocs/`
+- OSG releases of GlideinWMS (built and hosted on the OSG Koji server)
 
 ## Instructions for Releasing
 
@@ -22,105 +39,117 @@ GlideinWMS releases are managed by the `gwms_release_manager` package that is in
 
 ### Making a GlideinWMS Release
 
-The steps below can be divided in 6 parts:
-- Changing the files, including tags a spec files and merging in the release branch Git (mostly by hand, using process_tags)
-- Producing the tar ball release using the release manager release.py and tagging the release in the Git repository
+The steps below can be divided into 6 parts:
+- Changing the files, including tags and spec files and merging in the release branch Git (mostly by hand, using process_tags)
+- Producing the source tarball and tarball release (unused) using the release manager `release.py` and tagging the release in the Git repository
 - Updating the documentation
-- Uploading to OSG the source tarball using the release manager osg-release.sh
-- Building the RPM using OSG tools (requires a RHEL based Linux host)
+- Uploading to OSG the source tarball using the release manager `osg-release.sh`
+- Building the RPM using OSG tools (requires a RHEL-based Linux host)
 - Communicating the release
 
 More in detail:
-- Choose the correct release branch (master, branch_v...)
+- Choose the correct release branch (master, branch_v...) and change to a new release-making branch:
+  ```
+  git checkout -b release_v3_9_6
+  ```
 - Make the changes and test them. E.g. make sure that the branches of the resolved tickets in Redmine have been merged to the release branch
-- Update the tags file with the release notes and release version (@glideinwms/doc/tags.txt@)
-- Update the documentation pages @glideinwms/doc/download.html@ (including possible links to the release tarballs)
-- Update CHANGELOG.md with the release version and date
-- Using the GitHub issues and the content of CHANGELOG.md, update the tags in `glideinwms/doc/tags.yaml` and use `process_tags` to update `glideinwms/doc/tags.txt` and `glideinwms/doc/history.html`
+- Update the documentation pages `glideinwms/doc/download.html` if needed (there are no more links to the release tarballs)
+- Update `CHANGELOG.md` with the release version and date
+- Using the GitHub issues and the content of `CHANGELOG.md`, update the tags in `glideinwms/doc/tags.yaml` and use `process_tags` to update `glideinwms/doc/tags.txt` and `glideinwms/doc/history.html`
   ```
   # edit the tags in YAML format, append at the end even if the order is not important
+  # PyYAML must be installed
   vi doc/tags.yaml
-  python3 build/py3tools/process_tags yaml2txt doc/tags.yaml doc/tags.txt
+  python3 build/ReleaseManager/process_tags yaml2txt doc/tags.yaml doc/tags.txt
   cat doc/tags_old.txt >> doc/tags.txt
   # now you can check tags.txt
   less doc/tags.txt
   # change the history file
-  python3 build/py3tools/process_tags yaml2history doc/tags.yaml
+  python3 build/ReleaseManager/process_tags yaml2history doc/tags.yaml
   mv doc/history.html.new.html doc/history.html
   ```
-- Create the checksum files and release tarballs for your release. Run the command below giving the release version, `--source-dir=<path to glideinwms code>` and `--release-dir=<path to create release related files>`. Release tarballs will be created in &lt;path to create release related files&gt;/v3_6_2/ 
-<pre>
-# For example for release v3_6_2, off master, run the command below. MAKE SURE TO USE ABSOLUTE PATHS for source and release (or relative to where you are when running the script)
-/tmp/release/glideinwms/build/ReleaseManager/release.py \
-     --release-version=v3_6_2 \
+- Synchronize the big binary files:
+  ```
+  ./build/bigfiles/bigfiles.sh -pr
+  ```
+- Create the checksum files and release tarballs for your release. Run the command below giving the release version, `--source-dir=<path to glideinwms code>` and `--release-dir=<path to create release related files>`. E.g. for rlease 3.9.6, release tarballs will be created in `<path to create release related files>/v3_9_6/`
+  ```
+  # For example for release v3_9_6, off master, run the command below. 
+  # MAKE SURE TO USE ABSOLUTE PATHS for source and release (or relative to where you are when running the script)
+  /tmp/release/glideinwms/build/ReleaseManager/release.py \
+     --release-version=v3_9_6 \
      --source-dir=/tmp/release/glideinwms \
      --release-dir=/tmp/release/distro
-</pre>
-* You can check that the changes are in the expected files with @git diff@
-* Edit the spec file to add the release notes @vi build/packaging/rpm/glideinwms.spec@
-* Commit and push the changes to git including the changes to checksum files in etc directory: <pre>git commit ...
-git push ...</pre>
-* Tag (annotated) the release in git and push the tag: <pre>git tag ...
-git push --tags ...</pre>
-* NOTE that both the branch and the tag are pushed to the FNAL repository (to build the RPM the script will clone the FNAL repo)
-* Copy the release tarballs to the web area (Central Web Server Hosting Project Space)
-<pre>
-Final Releases:
-# Check https://cd-docdb.fnal.gov:440/cgi-bin/ShowDocument?docid=5374 for Central Web Server Hosting
-# There are different ways to access the folder (fnalu, NFS, mounts, ...)
-scp files into fnalu.fnal.gov:/web/sites/glideinwms.fnal.gov/htdocs/
+  ```
+- You can check that the changes are in the expected files with `git diff`
+- Edit the spec file to add the release notes `vi build/packaging/rpm/glideinwms.spec`
+- Commit and push the changes to git including the changes to checksum files in the `etc` directory:
+  ```
+  git commit ...
+  git push origin release_v3_9_6
+  ```
+- Open the PR to merge the release changes. Remember that a merge (no rebase or squash) is needed to preserve the tag
+- Tag (annotated tag) the release in git and push the tag: 
+  ```
+  git tag ...
+  # push the release tag to both your repo and the GlidienWMS one
+  git push origin $GWMS_REL
+  git push upstream $GWMS_REL
+  ```
+- NOTE: make sure that both the branch and the tag are pushed to the GitHub repository (to build the RPM the script will clone the GitHub repo)
+- Old release tarballs are in the web area (Central Web Server Hosting Project Space, `/web/sites/glideinwms.fnal.gov/htdocs/[rc/]`). Will need to be purged at some point.
+- Check out the doc subdirectory in the web area (Optional for RC). Alternatively, you can create a git archive and copy it to the html directory:
+  ```
+  git archive --remote=https://github.com/glideinWMS/glideinwms.git v3_9_0 doc > /tmp/glideinwms-doc.v3_now.tar
+  scp /tmp/glideinwms-doc.v3_now.tar  fnalu.fnal.gov:
+  # And on fnalu (or where the web directory is accessible):
+  mkdir /web/sites/glideinwms.fnal.gov/htdocs/tmp
+  pushd /web/sites/glideinwms.fnal.gov/htdocs/tmp
+  tar xf ~/glideinwms-doc.v3_now.tar
+  mv doc ../doc.v3_9_0
+  ```
+- Create the required symlinks to the latest docs directory. (Optional for RC)
+- Build the API documentation and copy it to the Web area (Optional for RC)
+  ```
+  # E.g. From the source directory:
+  tox
+  pushd doc/api
+  tar -czf gwms-api-doc.tgz html
+  scp gwms-api-doc.tgz fnalu.fnal.gov:
+  # From fnalu.fnal.gov
+  cd /web/sites/glideinwms.fnal.gov/htdocs
+  tar xzf ~/gwms-api-doc.tgz 
+  mv html api.vX_Y_Z
+  ```
+- Upload the source file and create OSG RPMs (step 3 and 4 from the summary - see the next section for instructions)
+- Announce the release to following mailing lists: glideinwms-stakeholders@fnal.gov, cms-dct-wms@fnal.gov, glideinwms-support@fnal.gov
+- If you made any changes to the release manager to accommodate the release, commit those changes.
+- On GitHub:
+  - Verify the issues and close the ones that have been resolved
+  - Make a release for Zenodo (see below)
+- On the Redmine Project Page (only for full releases, not release candidates): 
+  - Close all the issues related to the release. If any issues not resolved/closed assign them to future release.
+  - Close the Version and set the appropriate release date. (Settings -> Version -> Edit the version)
+  - Create a new version as required
+  - Update the Custom queries to use the next release version
 
-Release Candidates:
-In 'rc' sub-directory under the above directory (e.g. fnalu.fnal.gov:/web/sites/glideinwms.fnal.gov/htdocs/rc/ )
-</pre>
-* Check out the doc subdirectory in the web area (Optional for RC). Alternatively, you can create a git archive and copy it to the html directory:
-<pre>
-git archive --remote=ssh://p-glideinwms@cdcvs.fnal.gov/cvs/projects/glideinwms v3_9_0 doc > /tmp/glideinwms-doc.v3_now.tar
-scp /tmp/glideinwms-doc.v3_now.tar  fnalu.fnal.gov:
-# And on fnalu (or where the web directory is accessible):
-mkdir /web/sites/glideinwms.fnal.gov/htdocs/tmp
-pushd /web/sites/glideinwms.fnal.gov/htdocs/tmp
-tar xf ~/glideinwms-doc.v3_now.tar
-mv doc ../doc.v3_9_0
-</pre>
-* Create the required symlinks to the latest docs directory. (Optional for RC)
-* Build the API documentation and copy it to the Web area (Optional for RC)
-<pre># E.g. From the source directory:
-tox
-pushd doc/api
-tar -czf gwms-api-doc.tgz html
-scp gwms-api-doc.tgz fnalu.fnal.gov:
-# From fnalu.fnal.gov
-cd /web/sites/glideinwms.fnal.gov/htdocs
-tar xzf ~/gwms-api-doc.tgz 
-mv html api.vX_Y_Z
-</pre> 
-* Upload the source file and create OSG RPMs (step 3 and 4 from the summary - see the next section for instructions)
-* Announce the release to following mailing lists: glideinwms-stakeholders, cms-dct-wms@fnal.gov, glideinwms-support@fnal.gov
-* If you made any changes to the release manager to accommodate the release, commit those changes.
-* On the Redmine Project Page (only for full releases, not release candidates): 
-** Close all the issues related to the release. If any issues not resolved/closed assign them to future release.
-** Close the Version and set the appropriate release date. (Settings -> Version -> Edit the version)
-** Create a new version as required
-** Update the Custom queries to use next release version
+## Making a GlideinWMS Patch
 
-h3. Making a GlideinWMS Patch
+Consider making a release instead. If a patch is made (solve a problem limited to a ticket or for a specific installation), follow these steps:
+- Solve the problem
+- Test the patch starting from a clean release
+- Test for compatibility with the std release
+- Release the patch (file set or patch file) attaching them to the ticket or adding them in the Files section of this wiki 
+- The ticket note or a README file should provide clear installation instructions (which files to substitute, how to apply the patch)
+- NEVER send files and patches via email (cr/lf substitutions or encodings may cause problems)!
 
-Consider making a release instead. If a patch is made (solve a problem limited ticket or for a specific installation), follow these step:
-* Solve the problem
-* Test the patch starting from a clean release
-* Test for compatibility with the std release
-* Release the patch (file set or patch file) attaching them to the ticket or adding them in the Files section of this wiki 
-* The ticket note or a README file should provide clear installation instructions (which files to substitute, how to apply the patch)
-* NEVER send files and patches via email!
-
-h1. Creating the Glideinwms RPMs
+# Creating the Glideinwms RPMs
 
 GlideinWMS RPMs are created and distributed using the OSG tools.
 These steps are in this separate section because they require access to OSG resources and the installation of the OSG tools.
 (it is actually possible to build RPMs w/o OSG tools but OSG is required to distribute them and it is easier to use directly the OSG build system) 
 
-h2. Official OSG Release Site
+## Official OSG Release Site
 
 Always verify official OSG release site for latest information
 
@@ -137,24 +166,24 @@ Old documents:
 * https://www.opensciencegrid.org/bin/view/SoftwareTeam/ReleasePolicy
 
 
-h2. Getting Access to the Build System
+## Getting Access to the Build System
 
 Access needed (contact: cat@cs.wisc.edu or osg-software@opensciencegrid.org): 
 * moria.cs.wisc.edu (was library.cs.wisc.edu): Or have a OSG software team upload for you
 * svn access to vdt.cs.wisc.edu
 * koji access (email osg-software)
 
-h2. Creating glideinwms RPM
+## Creating glideinwms RPM
 
-h3. Create a Tar glideinwms source and upload it to OSG area
+### Create a Tar glideinwms source and upload it to OSG area
 
-<pre>
+```
 # TAG=<glideinwms release tag to checkout>
 #  USERNAME=<username on moria.cs.wisc.edu to scp files for OSG builds>
 # Example: glideinwms/build/ReleaseManager/osg-release.sh  v3_4_1 parag
 
 glideinwms/build/ReleaseManager/osg-release.sh  $TAG $USERNAME
-</pre>
+```
 
 h3. Build Glideinwms RPMS
 
