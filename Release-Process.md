@@ -180,10 +180,23 @@ Once you have an internal release, to make an OSG release:
 1. Building the RPM using OSG tools (this requires a RHEL-based Linux host)
 
 ### OSG release pre-requisites
+Assure the following before continuing
 
-#### Setup the osg-build 
+#### Get Access to the Build System
+You can contact the OSG team, osg-software@opensciencegrid.org, to request access to the following systems:
+- moria.cs.wisc.edu (was library.cs.wisc.edu). Or have the OSG software team upload for you
+- svn access to vdt.cs.wisc.edu
+- koji server 
 
-Always verify the official OSG release site for the latest information:
+#### Setup the build machine and install osg-build
+
+osg-build can be installed via yum
+```
+yum --enablerepo=osg-development install osg-build
+```
+or installing mock, the build tools, and cloning the repo (https://github.com/opensciencegrid/osg-build).
+
+Anyway always verify the OSG instruction for the setup and the release process:
 - https://opensciencegrid.github.io/technology/software/development-process/
 - https://opensciencegrid.github.io/technology/software/koji-workflow/
 - https://opensciencegrid.org/technology/software/rpm-development-guide/
@@ -191,18 +204,6 @@ Always verify the official OSG release site for the latest information:
 - OSG version support policy: https://opensciencegrid.github.io/technology/policy/release-series/ 
 - https://opensciencegrid.github.io/technology/release/acceptance-testing/
 
-Old documents:
-- https://www.opensciencegrid.org/bin/view/SoftwareTeam/RPMDevelopmentGuide
-- https://www.opensciencegrid.org/bin/view/SoftwareTeam/OSGBuildTools
-- https://www.opensciencegrid.org/bin/view/SoftwareTeam/ReleasePolicy
-
-
-#### Get Access to the Build System
-
-You can contact the OSG team, osg-software@opensciencegrid.org, to request access to the following systems:
-- moria.cs.wisc.edu (was library.cs.wisc.edu). Or have the OSG software team upload for you
-- svn access to vdt.cs.wisc.edu
-- koji server 
 
 ### Create and upload the GlideinWMS source bundle
 
@@ -218,97 +219,72 @@ glideinwms/build/ReleaseManager/osg-release.sh  $TAG $USERNAME
 
 NOTE: The previous steps can be executed on any platform with Python and bash. The following part has to be executed on a RHEL (SL/CentOS) machine. Mock and the OSG release tools are available only on that platform.
 
-UPDATE
-
 Checkout the OSG build files from svn:
 ```
 svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.6/glideinwms/
 # Or, if you prefer all the build files (for all OSG 3.6 packages)
+mkdir osg36-glideinwms && cd osg36-glideinwms
 svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.6
-# In the same tree you can find also previous OSG releases and other repositories like osg upcoming and contrib
+# In the same tree you can find also previous OSG releases and other repositories like osg upcoming and contrib, e.g.:
 svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.5
-```
-<pre>
-svn co https://vdt.cs.wisc.edu/svn/native/
-</pre>
-Or if you want just glideinwms: 
-<pre>
-https://vdt.cs.wisc.edu/svn/native/redhat/trunk/glideinwms/
-</pre>
-
-In the above directory (redhat/trunk/glideinwms) you will find osg/glideinwms.spec.
-This is an rpm spec file that you will use to build glideinwms
-*NOTE*: trunk is used for OSG (and GWMS) production releases. Other OSG versions have separate branches, e.g. *GWMS development* uses OSG *upcoming*: https://vdt.cs.wisc.edu/svn/native/redhat/branches/upcoming/glideinwms/
-
-```
-osg/glideinwms.spec
-------------------
-Update the release version and NVRs.
-NVR for final releases start with non zero int. Example: v3.2.12-1
-NVR for RC will always start with 0 with following format: v3.2.12-0.1.rc1
- 
-Update any patches and set the version history changelog at the bottom of the
-
-upstream/developer.tarball.source
------------------------------
-
-Update the location of tarball in upstream/developer.tarball.source  and commit it.
-```
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.5/glideinwms/
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.6/glideinwms/
-
+svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/3.6-upcoming
+svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.6-contrib
+# Update if you have already the repo
+cd location
 svn update
- opendiff osg/glideinwms.spec ../../release/glideinwms/build/packaging/rpm/glideinwms.spec
-cp ../osg_3_5-glideinwms/osg/glideinwms.spec osg/glideinwms.spec
-vi
-vi upstream/developer.tarball.source
-svn ci -m 'GWMS rel $GWMS_REL osg3.6'
-
-sha1sum ../../gwms210702/distro/v3_9_6_rc1/glideinWMS_v3_9_6_rc1.tgz
-
-
-Once you have a working build box (see https://opensciencegrid.github.io/technology/software/osg-build-tools/)
-you can use osg-build:
 ```
-[root@client ~]# yum --enablerepo=osg-development install osg-build
+
+In each of those directories you will find the build files, in particular: (redhat/trunk/glideinwms) you will find 
+- the RPM spec file: `osg/glideinwms.spec`
+- other build files and templates in `osg/`
+- the source bundle location: `upstream/developer.tarball.source`
+
+
+Update the spec file (`osg/glideinwms.spec`):
+- Compare the current one in svn with the one in the release and merge them
+  ```
+  opendiff osg/glideinwms.spec ../../release/glideinwms/build/packaging/rpm/glideinwms.spec
+  cp ...
+  vi osg/glideinwms.spec
+  ```
+- Update the release version and NVRs.
+  NVR for final releases start with a non-zero int. Example: v3.2.12-1
+  NVR for release candidates (RC) will always start with 0 and use the following format: v3.2.12-0.1.rc1
+- Update any patches if needed
+- Set the version history `%changelog` at the bottom of the file
+
+Update the sources information, currently `upstream/developer.tarball.source`
+- Write the path with the current version (the one used by ReleaseManager for the upload)
+- Add the file checksum (printed by the upload script)
+  If you need to retrieve the checksum you can login to moria and run `sha1sum` on the file
+  The file should be also in local: `sha1sum ../../gwms210702/distro/v3_9_6_rc1/glideinWMS_v3_9_6_rc1.tgz`
+
+
+osg-build can be installed via yum (`yum --enablerepo=osg-development install osg-build`) or cloning the repo (https://github.com/opensciencegrid/osg-build), but see the OSG instructions linked above for updated info.
+
+Go to the directory with the build files:
 ```
-For example, running in the glideinwms directory locally: 
+cd osg36-glideinwms
+```
+Now you can build locally: 
 ```
 osg-build mock . 
 ```
-Once the above works, you can build to koji and to the repositories: 
+Once the above works, you can build in Koji: 
 ```
 osg-build koji --scratch . 
 ```
-
-This will do a scratch build that will build everything in a test environment, but will not push it into any repositories.
+This will do a scratch build that will build everything in a test environment but will not consume the tag or push it into any repository.
 You will be able to see the progress at https://koji.opensciencegrid.org/koji/
 
-Once this works, you can run a real koji build:
+Once this works, you can run a real Koji build:
 ```
-osg-build koji . 
+osg-build koji --repo=osg-3.6 . 
 ```
-This will build to osg-development.  You will eventually need to promote to osg-testing (v3.2.X) or osg-contrib(v3.3.X).  
+This will build for OSG 3.6, both el7 and el8 architectures. For different build bundles, use the matching repo option, e.g. `--repo=osg-3.5`. The package goes to the osg-minefield (Koji internal) repo and to osg-development.  Someone will eventually need to promote the final releases to osg-testing and finally production.
 
-### Promoting and Releasing the Glideinwms RPMS
+*Releases promotion must be approved and coordinated by OSG* and is handled by opening a Jira ticket in [OSG-Software](https://opensciencegrid.atlassian.net/jira/software/c/projects/SOFTWARE/issues/?filter=allissues). 
+From there the OSG team takes over. 
+OSG release procedures are documented [here](https://opensciencegrid.github.io/technology/release/cut-sw-release/).
+GlideinWMS developers must follow up and follow instructions until the software is released.
 
-NOTE: The following steps are only for final releases, not for Release Candidates. 
-
-*Final Releases promotion must be approved and coordinated by OSG*. OSG release procedures are documented at https://opensciencegrid.github.io/technology/release/cut-sw-release/.
-Any promotion must be approved and coordinated with OSG, Brain Lin (formerly Tim Cartwright). There are acceptance tests to pass and approvals from release coordinators. Sometime OSG personnel will do the promotion. Sometimes changes are requested. GlideinWMS developers must follow-up and follow instructions until the software is released.
-
-Use the following commands only with OSG permission. Package promotion:
-```
-osg-promote glideinwms
-```
-
-If it is not the main OSG release version, the version number has to be specified:
-```
-osg-promote -r 3.3-testing glideinwms
-```
-
-(or you can run the koji commands manually):
-```
-koji tag-pkg el6-osg-testing glideinwms-3.2.22-2.osg.el6
-koji tag-pkg el6-osg-contrib glideinwms-3.3.3-0pre2.osg.el6
-```
