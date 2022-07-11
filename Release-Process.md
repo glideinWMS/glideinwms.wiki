@@ -62,13 +62,18 @@ The steps below can be divided into 4 parts:
 
 1. Changing the files, including tags and spec files and merging in the release branch Git (mostly by hand, using process_tags)
 1. Producing the source tarball and tarball release (unused) using the release manager `release.py` and tagging the release in the Git repository
-1. Updating the documentation
+1. Updating the documentation (Web site and API documentation)
 1. Announcing the release
 
 More in detail:
+- Set a veriable w/ the release name for convenience:
+  ```
+  export GWMS_REL=v3_9_6_rc2
+  ```
 - Choose the correct release branch (master, branch_v...) and change to a new release-making branch:
   ```
-  git checkout -b release_v3_9_6
+  git checkout master  # or branch_v... 
+  git checkout -b release_$GWMS_REL
   ```
 - Make the changes and test them. E.g. make sure that the branches of the resolved tickets in Redmine have been merged to the release branch
 - Update the documentation pages `glideinwms/doc/download.html` if needed (there are no more links to the release tarballs)
@@ -92,10 +97,10 @@ More in detail:
   ```
 - Create the checksum files and release tarballs for your release. Run the command below giving the release version, `--source-dir=<path to glideinwms code>` and `--release-dir=<path to create release related files>`. E.g. for rlease 3.9.6, release tarballs will be created in `<path to create release related files>/v3_9_6/`
   ```
-  # For example for release v3_9_6, off master, run the command below. 
-  # MAKE SURE TO USE ABSOLUTE PATHS for source and release (or relative to where you are when running the script)
+  # For example for release $GWMS_REL, off master, run the command below. 
+  # MAKE SURE TO USE ABSOLUTE PATHS for source and release (or relative to the run directory - aka the root dir of the repo)
   /tmp/release/glideinwms/build/ReleaseManager/release.py \
-     --release-version=v3_9_6 \
+     --release-version=$GWMS_REL \
      --source-dir=/tmp/release/glideinwms \
      --release-dir=/tmp/release/distro
   ```
@@ -103,8 +108,9 @@ More in detail:
 - Edit the spec file to add the release notes `vi build/packaging/rpm/glideinwms.spec`
 - Commit and push the changes to git including the changes to checksum files in the `etc` directory:
   ```
-  git commit ...
-  git push origin release_v3_9_6
+  git status
+  git commit -m "Ready for release $GWMS_REL" build/packaging/rpm/glideinwms.spec ...
+  git push origin release_$GWMS_REL
   ```
 - Open the PR to merge the release changes. Remember that a merge (no rebase or squash) is needed to preserve the tag
 - Tag (annotated tag) the release in git and push the tag: 
@@ -112,9 +118,9 @@ More in detail:
   git tag -a $GWMS_REL -m "Glideinwms $GWMS_REL"
   # push the release tag to both your repo and the GlidienWMS one
   git push origin $GWMS_REL
-  git push upstream $GWMS_REL
+  git push upstream $GWMS_REL  # This is important for main releases, optional for RCs
   ```
-- NOTE: make sure that both the branch and the tag are pushed to the GitHub repository (to build the RPM, the script will clone the GitHub repo)
+- NOTE: make sure that both the branch and the tag are pushed to the GitHub repository you use to build (to build the RPM, the script will clone the GitHub repo)
 - Old release tarballs are in the web area (Central Web Server Hosting Project Space, `/web/sites/glideinwms.fnal.gov/htdocs/[rc/]`). Will need to be purged at some point.
 - Check out the doc subdirectory in the web area (Optional for RC). Alternatively, you can create a git archive and copy it to the html directory:
   ```
@@ -132,7 +138,9 @@ More in detail:
   popd
   ```
 - Create the required symlinks to the latest docs directory. (Optional for RC)
-- Build the API documentation and copy it to the Web area (Optional for RC)
+- Build the API documentation and copy it to the Web area (Optional for RC). 
+  This may require EL to find all dependencies, mainly for `m2crypto` (gcc, swig, python3-devel, openssl-devel).
+  `tox` can be installed via pip
   ```
   # E.g. From the source directory:
   tox
@@ -144,8 +152,7 @@ More in detail:
   tar xzf ~/gwms-api-doc.tgz 
   mv html api.vX_Y_Z
   ```
-- Upload the source file and create OSG RPMs (step 3 and 4 from the summary - see the next section for instructions)
-- Announce the release to the following mailing lists: glideinwms-stakeholders@fnal.gov, cms-dct-wms@fnal.gov, glideinwms-support@fnal.gov
+- Generally, releases are announced when OSG releases are built. Optionally announce the internal release to the following mailing lists saying that the OSG one will follow: glideinwms-stakeholders@fnal.gov, cms-dct-wms@fnal.gov, glideinwms-support@fnal.gov
 - If you made any changes to the release manager to accommodate the release, commit those changes.
 - On GitHub:
   - Verify the issues and close the ones that have been resolved
@@ -210,7 +217,8 @@ Anyway always verify the OSG instruction for the setup and the release process:
 ```
 # TAG=<glideinwms release tag to checkout>
 # USERNAME=<username on moria.cs.wisc.edu to scp files for OSG builds>
-# Example: glideinwms/build/ReleaseManager/osg-release.sh  v3_4_1 myuser
+# REPO=<repository to use for the build>  (optional, default: https://github.com/glideinWMS/glideinwms.git)
+# Example: glideinwms/build/ReleaseManager/osg-release.sh $GWMS_REL myuser 
 
 glideinwms/build/ReleaseManager/osg-release.sh  $TAG $USERNAME
 ```
@@ -259,12 +267,17 @@ Update the sources information, currently `upstream/developer.tarball.source`
   If you need to retrieve the checksum you can login to moria and run `sha1sum` on the file
   The file should be also in local: `sha1sum ../../gwms210702/distro/v3_9_6_rc1/glideinWMS_v3_9_6_rc1.tgz`
 
+Commit the changes to svn
+```
+svn ci -m "GlideinWMS $GWMS_REL OSG 3.6"
+```
 
 osg-build can be installed via yum (`yum --enablerepo=osg-development install osg-build`) or cloning the repo (https://github.com/opensciencegrid/osg-build), but see the OSG instructions linked above for updated info.
 
-Go to the directory with the build files:
+Go to the directory with the build files and update them:
 ```
 cd osg36-glideinwms
+svn update
 ```
 Now you can build locally: 
 ```
