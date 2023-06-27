@@ -1,9 +1,9 @@
 # Windows Setup
 
-# WSL
+## WSL
 
-## Prerequisites
+### Prerequisites
 In Windows Features, enable Virtual Machine Platform and Windows Subsystem for Linux
 
-## Installation
+### Installation
 `https://learn.microsoft.com/en-us/windows/wsl/install`
