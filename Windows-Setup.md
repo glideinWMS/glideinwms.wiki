@@ -5,3 +5,7 @@ In Windows Features, enable Virtual Machine Platform and Windows Subsystem for L
 
 ## Installation
 `https://learn.microsoft.com/en-us/windows/wsl/install`
+When installing distributions, install a Red Hat distro (distribution), such as Rocky, Alma, or CentOS from Windows Store.
+
+## Setup
+
