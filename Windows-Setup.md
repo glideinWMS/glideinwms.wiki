@@ -15,4 +15,6 @@ To find a list of all wsl distros installed on machine, use the command `wsl -l`
 
 ## Setup
 
-Kerberos setup similar to 
+
+
+# VSCode
