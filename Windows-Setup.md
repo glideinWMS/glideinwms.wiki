@@ -16,9 +16,11 @@ To find a list of all wsl distros installed on machine, use the command `wsl -l`
 ## Setup
 Enter wsl using the `wsl` command <br>
 Installing Kerberos is very similar to installing on any other Linux machine: <br>
-`dnf clean all <br>
-sudo dnf install krb5-workstation <br>
-sudo dnf install fermilab-conf_kerberos`
+```
+dnf clean all 
+sudo dnf install krb5-workstation 
+sudo dnf install fermilab-conf_kerberos
+```
 
 
 
