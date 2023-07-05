@@ -45,7 +45,11 @@ To add extensions, just go to the tab with the 4 boxes and search them in the se
      - Access the file system of remote VMs with VSCode
 
 ## Setup
-Note: This is a workaround due to the different file formats of both Windows file systems and Linux file systems  
+Make sure to make the default distribution as your Alma9/CentOS distribution. You can list all current distributions installed with the command 
+```wsl -l```. The current default distribution will be written in parentheses after the distribution name in the list. After, to change the default distribution, copy the distribution name that you want to make default and type the command ```wsl --setdefault <DISTRO NAME>```. 
+
+
+Note: This is a workaround due to the different file formats of both Windows file systems and Linux file systems.
 After extensions have been added, we’ll need to make a ssh.bat file to help convert the correct configurations from Windows to Linux. Choose a secure place in your files, and make a new text file. Paste the below code into the file, and then rename the txt file to exactly `ssh.bat`
 ```
 @echo off
