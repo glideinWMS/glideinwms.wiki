@@ -88,11 +88,11 @@ To check if you are connected to the VM, the name of the VM should show up in th
 Once connected, you can now setup the factory and frontend configurations.
 *NOTE: The dev setup process may change*
 ```
+git clone https://github.com/GlideinWMS/glideinwms.git # make sure to copy the path of this directory after running this command
 git clone https://github.com/BrunoCoimbra/gwms-containers.git
-cd gwms-containers
-podman pull docker://gwmsdeveloper/factory-workspace
-podman pull docker://gwmsdeveloper/frontend-workspace
-podman-compose up -d
+cd gwms-containers #essentially cd into where you cloned the gwms-containers
+git pull
+GWMS_PATH=/root/GlideinWMS/glideinwms podman-compose up -d
 cd
 ```
 This creates and runs both the containers. To check whether they are running, use the command ```podman ps -a``` and it will show the state of the containers.
