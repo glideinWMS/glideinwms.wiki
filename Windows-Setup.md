@@ -95,33 +95,39 @@ git pull
 GWMS_PATH=/root/GlideinWMS/glideinwms podman-compose up -d
 cd
 ```
-This creates and runs both the containers. To check whether they are running, use the command ```podman ps -a``` and it will show the state of the containers.
+This creates and runs both the containers. To check whether they are running, use the command ```podman container ls -a``` and it will show the state of the containers.
 
-### Factory setup
-Next, enter your newly created factory workspace interactively with the command ```podman exec -it factory-workspace /bin/bash```
+### Compute Engine setup
 ```
-cd /opt/GlideinWMS/scripts
-./create-host-certificate.sh 
-./create-tokens.sh 
-./link-git.sh 
-gwms-factory upgrade
-systemctl start httpd condor gwms-factory
+bash /opt/GlideinWMS/scripts/startup.sh
 ```
 To check if everything is working, type the command ```condor_status -any -wide```. Make sure that there is 3 tokens in the condor_status
 To check the status of the 3 services, type the command ```systemctl status httpd condor gwms-factory``` (it should say active for each service)
 
+### Factory setup
+Next, enter your newly created factory workspace interactively with the command ```podman exec -it factory-workspace /bin/bash```
+```
+bash /opt/GlideinWMS/scripts/startup.sh
+```
+To check if everything is working, type the command ```condor_status -any -wide```. Make sure that there is 3 tokens in the condor_status
+To check the status of the 3 services, type the command ```systemctl status httpd condor gwms-factory``` (it should say active for each service)
 
 ### Frontend setup
 Next, enter your newly created frontend workspace interactively with the command ```podman exec -it frontend-workspace /bin/bash```
 ```
-cd /opt/GlideinWMS/scripts
-./create-host-certificate.sh 
-./create-tokens.sh 
-./link-git.sh 
-systemctl start httpd condor gwms-frontend
+bash /opt/GlideinWMS/scripts/startup.sh
 ```
 To check if everything is working, type the command ```condor_status -any -wide```. Make sure that there is 3 tokens in the condor_status
 To check the status of the 3 services, type the command ```systemctl status httpd condor gwms-frontend``` (it should say active for each service)
+The ce_workspace token should show up in around 5-10 minutes after running startup scripts
+
+You have to update tokens every few hours to make sure that this runs properly. Do so with the following:
+```
+TOKEN_DIR=/var/lib/gwms-frontend/.condor/tokens.d
+htgettoken --minsecs=3580 -i fermilab -v -a htvaultprod.fnal.gov -o "$TOKEN_DIR"/"$HOSTNAME".scitoken
+
+ls -lah $TOKEN_DIR
+```
 
 ## Dev Containers
 To make use of dev containers within VSCode, install podman-docker with the command ```dnf install podman-docker```.  
