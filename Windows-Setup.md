@@ -93,7 +93,7 @@ Once connected, you can now setup the factory and frontend configurations.
 *NOTE: The dev setup process may change*
 ```
 git clone https://github.com/GlideinWMS/glideinwms.git # make sure to copy the path of this directory after running this command
-git clone https://github.com/BrunoCoimbra/gwms-containers.git
+git clone -b dev-containers https://github.com/BrunoCoimbra/gwms-containers.git
 cd gwms-containers/workspaces #essentially cd into where you cloned the gwms-containers. If you ls, there should be a yml file here
 git pull
 GWMS_PATH=/root/GlideinWMS/glideinwms podman-compose up -d
