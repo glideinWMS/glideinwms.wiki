@@ -1,0 +1,3 @@
+# Development Notes
+
+## Python exceptions
