@@ -97,7 +97,7 @@ git clone https://github.com/glideinWMS/glideinwms.git  # Make sure to copy the 
 git clone https://github.com/glideinWMS/containers.git
 cd containers/workspaces  # cd into where you cloned the containers. If you ls, there should be a compose.yml file here
 git pull
-GWMS_PATH="$WORK_DIR"/glideinwms podman-compose up -d
+GWMS_PATH="$WORK_DIR" podman-compose up -d
 cd
 ```
 This creates and runs all the containers. To check whether they are running, use the command ```podman container ls -a``` and it will show the state of the containers.
