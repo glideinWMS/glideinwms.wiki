@@ -104,7 +104,7 @@ This creates and runs all the containers. To check whether they are running, use
 
 ### Compute Engine setup
 ```
-bash startup.sh
+bash ~/scripts/startup.sh
 ```
 To check if everything is working, type the command ```condor_status -any -wide```. Make sure that there is 3 tokens in the condor_status
 To check the status of the 3 services, type the command ```systemctl status httpd condor gwms-factory``` (it should say active for each service)
@@ -112,7 +112,7 @@ To check the status of the 3 services, type the command ```systemctl status http
 ### Factory setup
 Next, enter your newly created factory workspace interactively with the command ```podman exec -it factory-workspace /bin/bash```
 ```
-bash startup.sh
+bash ~/scripts/startup.sh
 ```
 To check if everything is working, type the command ```condor_status -any -wide```. Make sure that there is 3 tokens in the condor_status
 To check the status of the 3 services, type the command ```systemctl status httpd condor gwms-factory``` (it should say active for each service)
@@ -120,7 +120,7 @@ To check the status of the 3 services, type the command ```systemctl status http
 ### Frontend setup
 Next, enter your newly created frontend workspace interactively with the command ```podman exec -it frontend-workspace /bin/bash```
 ```
-bash startup.sh
+bash ~/scripts/startup.sh
 ```
 To check if everything is working, type the command ```condor_status -any -wide```. Make sure that there is 3 tokens in the condor_status
 To check the status of the 3 services, type the command ```systemctl status httpd condor gwms-frontend``` (it should say active for each service)
