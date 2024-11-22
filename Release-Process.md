@@ -257,7 +257,7 @@ In each of those directories, you will find the build files, in particular: (red
 
 
 Update the spec file (`osg/glideinwms.spec`):
-- Compare the current one in SVN with the one in the release and merge them
+- Compare the current one in SVN with the one in the release (glideinwms Git repo, release branch) and merge them, updating the one in SVN with the eventual changes from the release
   ```
   opendiff osg/glideinwms.spec ../../release/glideinwms/build/packaging/rpm/glideinwms.spec
   cp ...
