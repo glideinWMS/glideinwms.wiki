@@ -123,7 +123,7 @@ Type annotation is preferred, especially for Python 3. Anyway, types can also be
 Use interpreted text (single backquotes) for Python names and dotted paths, whether or not they are in scope at the location of the docstring (e.g. \`arg1\`, \`arg2\`, \`MyClass\`, \`B\` and \`B.something\`), optionally adding the appropriate :class:, :mod: etc. roles.
 Use inline literal (double backquotes) for code snippets, e.g. \`\`res = fun(arg1)\`\`.
 
-In Markdown, single, double, and triple backticks are the same; in reStructuredText (Sphynx), double backticks guarantee monospace (inline literal - Normally rendered as monospaced text. Spaces should be preserved, but line breaks will not be.) and single backticks are context dependent (interpreted text - The rendering and meaning of is domain- or application-dependent. It can be used for things like index entries or explicit descriptive markup, like program identifiers).
+In Markdown, single, double, and triple backticks are the same; in reStructuredText (Sphynx), double backticks guarantee monospace (inline literal - Normally rendered as monospaced text. Spaces should be preserved, but line breaks will not be.) and single backticks are context dependent (interpreted text - The rendering and meaning of is domain- or application-dependent. It can be used for things like index entries or explicit descriptive markup, like program identifiers. By default, it is italicized.).
 
 
 # Shell Coding Guide
