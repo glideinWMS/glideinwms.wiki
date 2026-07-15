@@ -7,12 +7,12 @@ This page will present a comparison of the paths to guide which interfaces are b
 
 ### NERSC Superfacility API
 
-https://github.com/glideinWMS/glideinwms/pull/674 by @meghanto
+https://github.com/glideinWMS/glideinwms/pull/674 by [Meghanto Majumder](https://github.com/meghanto)
 
 
 ### Globus Compute
 
-https://github.com/glideinWMS/glideinwms/pull/682 by @meghanto
+https://github.com/glideinWMS/glideinwms/pull/682 by [Meghanto Majumder](https://github.com/meghanto)
 
 
 ### IRI API
