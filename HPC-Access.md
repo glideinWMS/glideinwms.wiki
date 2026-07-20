@@ -42,7 +42,7 @@ Documents:
 
 DOE Integrated Research Infrastructure (IRI) API to access ASCR facilities. REST interface, more batch system agnostic than SFAPI, initially using Globus Compute tokens, will then use AmSC tokens.
 At least for NERSC it was recommended to use directly the REST interface and not the existing SDK/Python client. Use the API v2 if possible.
-Will be tested initially on NERSC Perlmutter and then ALCF Aurora or Polaris.
+Will be tested initially on NERSC Perlmutter and then ALCF Aurora and/or Polaris.
 
 Coming soon
 
