@@ -56,3 +56,16 @@ Documents:
     - API docs: https://api.alcf.anl.gov/
     - API requests: https://api.alcf.anl.gov/api/v1/
     - Reference implementation: https://github.com/argonne-lcf/alcf-facility-api
+
+
+<details>
+  <summary>Click here to expand the Summer project specification</summary>
+
+## Accessing more HPC resources using IRI and similar APIs
+
+GlideinWMS (http://glideinwms.fnal.gov/) is a workload management system allowing experiments like CMS, DUNE, and others to access and efficiently use vast computing resources. HEPCloud (https://computing.fnal.gov/hep-cloud/) is a single managed portal that provides cost-effective access to several types of computing resources and will elastically expand the resource pool on short notice. Both can access HPC resources including Perlmutter at NERC and Frontera and Stampede at TACC, and would benefit from accessing more by using APIs like IRI (https://github.com/doe-iri/iri-facility-api-python/blob/main/README.md) or SfAPI (https://docs.nersc.gov/services/sfapi/), or Globus Compute (https://compute.api.globus.org/redoc).  
+
+This project will demonstrate the integration of these APIs to expand HEPCloud resources  and evaluate and compare the different APIs presenting the results to the High Energy Physics - Center for Computational Excellence (HEP-CCE).
+
+Beyond technical development, the internship emphasizes skill-building in modern DevOps practices and collaboration. The successful applicant will gain hands-on experience with container orchestration tools like Docker and Podman, while sharpening your use of Git, ticketing systems, and team communication platforms. Working alongside expert engineers and fellow interns, she/he will contribute to open-source development and make a real impact on scientific research, all within a dynamic and supportive environment at the intersection of computing and physics.
+</details>
