@@ -70,28 +70,37 @@ The steps below can be divided into 4 parts:
 More in detail:
 - Set a variable w/ the release name for convenience:
   ```
-  export GWMS_REL=v3_10_8_rc1
+  export GWMS_REL=v3_10_20_rc1
   ```
 - Choose the correct release branch (master, branch_v...) and change to a new release-making branch:
   ```
+  export REPO_DIR=/git/repo/directory/with/cloned/source/code
+  # If the repo is not there you can clone your fork of glideinwms:
+  #   cd $(basename "$REPO_DIR")
+  #   git clone https://github.com/<username>/glideinwms.git
+  # Then continue
+  cd "$REPO_DIR"
   git checkout master  # or branch_v... 
+  git pull
   git checkout -b release_$GWMS_REL
   ```
-- Make the changes and test them. E.g. make sure that the branches of the resolved tickets in Redmine have been merged into the release branch
+- Make the changes and test them. E.g. make sure that the branches of the resolved tickets in GitHub have been merged into the release branch
 - Update the documentation pages `glideinwms/doc/download.html` if needed (there are no more links to the release tarballs)
 - Update `CHANGELOG.md` with the release version and date
 - Using the GitHub issues and the content of `CHANGELOG.md`, update the tags in `glideinwms/doc/tags.yaml` and use `process_tags` to update `glideinwms/doc/tags.txt` and `glideinwms/doc/history.html`
   ```
-  # edit the tags in YAML format. Append at the end even if the order is not important
-  # PyYAML must be installed
+  # edit the tags in YAML format. Append the new release at the end, even if the order is not important
+  # PyYAML must be installed. It is required by the scripts
   vi doc/tags.yaml
   python3 build/ReleaseManager/process_tags yaml2txt doc/tags.yaml doc/tags.txt
   cat doc/tags_old.txt >> doc/tags.txt
-  # Now you can check tags.txt
+  # Now you can check tags.txt, if desired
   less doc/tags.txt
   # Change the history file
   python3 build/ReleaseManager/process_tags yaml2history doc/tags.yaml
   mv doc/history.html.new.html doc/history.html
+  # pre-commit will bring history and other files to compliance 
+  pre-commit run -a
   ```
 - Synchronize the big binary files:
   ```
@@ -106,30 +115,60 @@ More in detail:
      --source-dir=/tmp/release/glideinwms \
      --release-dir=/tmp/release/distro
   ```
+- Go back to having the big files removed
+  ```
+  popd
+  ./build/bigfiles/bigfiles.sh -R
+  ```
 - You can check that the changes are in the expected files with `git diff`
+  ```
+  git diff
+  ```
 - Edit the spec file to add the release notes `vi build/packaging/rpm/glideinwms.spec`
 - Commit and push the changes to git including the changes to checksum files in the `etc` directory:
   ```
   git status
-  git commit -m "Ready for release $GWMS_REL" build/packaging/rpm/glideinwms.spec ...
-  git push origin release_$GWMS_REL
+  git commit -m "Ready for release $GWMS_REL" etc/checksum etc/checksum.factory etc/checksum.frontend build/packaging/rpm/glideinwms.spec doc/download.html doc/history.html doc/tags.txt doc/tags.yaml CHANGELOG.md
+  # If the changes are only in the checksum and spec:
+  #   git commit -m "ready for release $GWMS_REL" etc/checksum etc/checksum.factory etc/checksum.frontend build/packaging/rpm/glideinwms.spec
+  export REPO_USER=<username>
+  export REPO_NAME=origin
+  export REPO_MAIN=upstream
+  git push $REPO_NAME release_$GWMS_REL
   ```
 - Open the PR to merge the release changes. Remember that a merge (no rebase or squash) is needed to preserve the tag (OPTIONAL for non-official releases)
 - Tag (annotated tag) the release in git and push the tag: 
   ```
   git tag -a $GWMS_REL -m "Glideinwms $GWMS_REL"
   # push the release tag to both your repo and the GlidienWMS one
-  git push origin $GWMS_REL
-  git push upstream $GWMS_REL  # This is important for main releases, optional for RCs (OPTIONAL for non-official releases)
+  git push $REPO_NAME $GWMS_REL
+  git push $REPO_MAIN $GWMS_REL  # This is important for main releases, optional for RCs (OPTIONAL for non-official releases)
+  # If a forced tag change is needed use -f
   ```
 - NOTE: make sure that both the branch and the tag are pushed to the GitHub repository you use to build (to build the RPM, the script will clone the GitHub repo - this is `origin`, the repo you own, no need to push the tag or make Pull Requests for non-official releases)
 - Make a Pull Request towards the upstream repository (`https://www.github.com/glideinwms`) if you are making an official release or need to preserve history. NOTE that PRs should be committed to the upstream repository using "Create a merge commit", no rebase or squash, to preserve the hash of the release tag. (OPTIONAL for non-official releases)
 - Old release tarballs are in the web area (Central Web Server Hosting Project Space, `/web/sites/glideinwms.fnal.gov/htdocs/[rc/]`). Will need to be purged at some point.
-- Check out the doc subdirectory in the web area (Optional for RC). Alternatively, you can create a git archive and copy it to the html directory:
+- Check out the doc subdirectory in the web area (Optional for RC). Alternatively, you can create a git archive to copy it to the html directory:
   ```
   # Until GitHub fixes its bug w/ git archive the remote archive cannot be used, only local
-  # git archive --remote=https://github.com/glideinWMS/glideinwms.git v3_10_8_rc1 doc > /tmp/glideinwms-doc.v3_now.tar
-  git archive $GWMS_REL doc > /tmp/glideinwms-doc.v3_now.tar
+  # git archive --remote=https://github.com/glideinWMS/glideinwms.git $GWMS_REL doc > "/tmp/glideinwms-doc.$GWMS_REL.tar"
+  git archive HEAD doc > $(dirname $PWD)/distro/$GWMS_REL/glideinwms-doc.$GWMS_REL.tar
+  # or: git archive $GWMS_REL doc > /tmp/glideinwms-doc.v3_now.tar
+  ```
+- Make the copy and unpack the files. This requires Kerberos credentials to access fnalu
+  ```
+  kinit
+  export WEB_DIR=/pubhosting/sites/g/glideinwms.fnal.gov/htdocs
+  pushd ../distro/$GWMS_REL/
+  scp glideinwms-doc.$GWMS_REL.tar fnalu.fnal.gov:
+  sleep 5
+  ssh fnalu.fnal.gov "rm -r $WEB_DIR/tmp; mkdir -p $WEB_DIR/tmp; ls -al $WEB_DIR/tmp"
+  ssh fnalu.fnal.gov "cd $WEB_DIR/tmp && tar xf ~/glideinwms-doc.$GWMS_REL.tar && echo tar_OK && { rm -rf ../doc.${GWMS_REL%_rc*}; mv doc ../doc.${GWMS_REL%_rc*}; }"
+  ssh fnalu.fnal.gov "ls -ld $WEB_DIR/doc.${GWMS_REL%_rc*}; ls $WEB_DIR/doc.${GWMS_REL%_rc*}; echo -n "Release in history:"; grep ${GWMS_REL%_rc*} $WEB_DIR/doc.${GWMS_REL%_rc*}/history.html"
+  popd
+  ```
+- Alternatively you can login on fnalu and run locally:
+  ```
   scp /tmp/glideinwms-doc.v3_now.tar  fnalu.fnal.gov:
   # And on fnalu (or where the web directory is accessible):
   mkdir /web/sites/glideinwms.fnal.gov/htdocs/tmp
@@ -159,13 +198,17 @@ More in detail:
 - If you made any changes to the release manager to accommodate the release, commit those changes as well.
 - On GitHub:
   - Verify the issues and close the ones that have been resolved
-  - Manage the release in the Projects (only for full releases, not release candidates)
+  - Manage the release in the Projects, close Issues if needed (only for full releases, not release candidates)
   - Make a release for Zenodo (see below)
-- On the Redmine Project Page (only for full releases, not release candidates): 
-  - Close all the issues related to the release. If any issue is not resolved/closed assign it to a future release.
-  - Close the Version and set the appropriate release date. (Settings -> Version -> Edit the version)
-  - Create a new version as required
-  - Update the Custom queries to use the next release version
+- To upload the release files to OSG you need an account on the Library host and authentication happens via CILogon
+  ```
+  pushd ..
+  ./glideinwms/build/ReleaseManager/osg-release.sh $GWMS_REL <OSG_user.lastname> https://github.com/$REPO_USER/glideinwms.git
+  # Wait to authenticate with the URL and insert PASSWORD (authenticate with the URL again)!
+  # copy somewhere the "upstream_src_line" line from the output
+  popd
+  ```
+- The line above will return on stdout the definition of the `upstream_src_line` variable that you'll need below for the OSG release
 
 ### Making a GlideinWMS Patch
 
