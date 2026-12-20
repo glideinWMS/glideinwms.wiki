@@ -240,7 +240,7 @@ Assure the following before continuing
 #### Get Access to the Build System
 You can contact the OSG team, osg-software@opensciencegrid.org, to request access to the following systems:
 - osg-sw-submit.chtc.wisc.edu (were moria.cs.wisc.edu and library.cs.wisc.edu) and the AFS upstream volume `/p/vdt/public/html/upstream/` mounted via CS.WISC.EDU Kerberos. Or have the OSG software team upload the source tarball for you
-- svn access to vdt.cs.wisc.edu
+- Git access to https://github.com/osg-htc/software-packaging.git
 - koji server 
 
 #### Setup the build machine and install osg-build
@@ -269,42 +269,72 @@ Anyway always verify the OSG instructions for the setup and the release process:
 # REPO=<repository to use for the build>  (optional, default: https://github.com/glideinWMS/glideinwms.git - use origin)
 # Example: glideinwms/build/ReleaseManager/osg-release.sh $GWMS_REL myfirstname.mylastname myuser 
 
-glideinwms/build/ReleaseManager/osg-release.sh  $TAG $USERNAME $PRINC
+pushd ..
+./glideinwms/build/ReleaseManager/osg-release.sh $GWMS_REL <OSG_user.lastname> https://github.com/$REPO_USER/glideinwms.git
+
 ```
 
 ### Build Glideinwms RPMS on Koji
 
 NOTE: The previous steps can be executed on any platform with Python and Bash. The following part has to be executed on a RHEL (SL/CentOS/AlmaLinux) machine. You need svn, mock, and osg-build. Mock and the OSG release tools are available only on that platform.
 
-#### Update the spec and upstream files in OSG SVN
+#### Update the spec and upstream files in OSG Git
 
-Checkout the OSG build files from SVN:
+Checkout the OSG build files from Git:
 ```
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/24-main/glideinwms/
-# Or, if you prefer all the build files (for all OSG 24 packages)
-mkdir osg24-glideinwms && cd osg24-glideinwms
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/24-main
-# In the same tree you can also find previous OSG releases and other repositories like osg upcoming and contrib, e.g.:
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.6
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/23-upcoming
-svn co https://vdt.cs.wisc.edu/svn/native/redhat/branches/osg-3.6-contrib
-# Update if you already have the repo
-cd location
-svn update
+# The checksum was calculated during the OSG upload, see its stdout
+
+export REPO_DIR="$PWD"
+
+pushd ~/prog/repos/git-gwms/vdt/
+
+# Initial setup
+git init
+git remote add -f origin https://github.com/osg-htc/software-packaging.git
+git config core.sparseCheckout true
+echo "24-main/glideinwms" >> .git/info/sparse-checkout
+echo "25-main/glideinwms" >> .git/info/sparse-checkout
+echo "26-main/glideinwms" >> .git/info/sparse-checkout
+echo "24-upcoming/glideinwms" >> .git/info/sparse-checkout
+echo "25-upcoming/glideinwms" >> .git/info/sparse-checkout
+git pull origin main
+
+# For changes
+git sparse-checkout add 26-main/glideinwms
+# Or edit the .git/info/sparse-checkout and then
+git sparse-checkout reapply
+
+git pull origin main
+
+# For production
+OSG_BRANCH=main
+# For the development releases use:
+OSG_BRANCH=upcoming
+
+
+
+
+
+
+
 ```
 
-In each of those directories, you will find the build files, in particular: (redhat/branches/24-main/glideinwms) you will find 
+In each of those directories, you will find the build files, in particular: (redhat/branches/25-main/glideinwms) you will find 
 - the RPM spec file: `osg/glideinwms.spec`
 - other build files and templates in `osg/`
 - the source bundle location: `upstream/developer.tarball.source`
 
 
 Update the spec file (`osg/glideinwms.spec`):
-- Compare the current one in SVN with the one in the release (glideinwms Git repo, release branch) and merge them, updating the one in SVN with the eventual changes from the release
+- Compare the current one in OSG Git with the one in the release (glideinwms Git repo, release branch) and merge them, updating the one in OSG Git with the eventual changes from the release
   ```
-  opendiff osg/glideinwms.spec ../../release/glideinwms/build/packaging/rpm/glideinwms.spec
-  cp ...
-  vi osg/glideinwms.spec
+  # check diff
+  opendiff $REPO_DIR/build/packaging/rpm/glideinwms.spec 25-$OSG_BRANCH/glideinwms/osg/glideinwms.spec
+  # If convenient, copy
+  cp $REPO_DIR/build/packaging/rpm/glideinwms.spec 25-$OSG_BRANCH/glideinwms/osg/glideinwms.spec
+  vi 25-$OSG_BRANCH/glideinwms/osg/glideinwms.spec
+  # If you need adjustments to the line to add checksum DO:
+  vi 25-$OSG_BRANCH/glideinwms/upstream/developer.tarball.source
   ```
 - Update the release version and NVRs.
   NVR for final releases start with a non-zero int. Example: v3.10.8-1
@@ -314,14 +344,25 @@ Update the spec file (`osg/glideinwms.spec`):
 
 Update the sources information, currently `upstream/developer.tarball.source`
 - Write the path with the current version (the one used by ReleaseManager for the upload)
-- Add the file checksum (printed by the upload script - the script should print a line like: 
-  `echo 'glideinwms/v3_10_8_rc1/glideinwms.tar.gz sha1sum=d0210519e5ea0dc05af639fbc4f6557ff14191a5' > upstream/developer.tarball.source`).
+- Add the file checksum using the upstream_src_line variable printed by the upload script (the script should print a line like: 
+  `upstream_src_line='glideinwms/v3_10_20_rc1/glideinwms.tar.gz sha1sum=d0210519e5ea0dc05af639fbc4f6557ff14191a5'`).
   If you need to retrieve the checksum you can log in to osg-sw-submit.chtc.wisc.edu and run `sha1sum` on the file.
-  The file should be also in local: `sha1sum ../../gwms210702/distro/v3_9_6_rc1/glideinWMS_v3_9_6_rc1.tgz`
+  The file should be also in local: `sha1sum ../../gwms210702/distro/v3_10_20_rc1/glideinWMS_v3_10_20_rc1.tgz`
+  ```
+  # copy the upstream_src_line variable definition line
+  for i in *$OSG_BRANCH; do echo "$upstream_src_line" > "$i"/glideinwms/upstream/developer.tarball.source; done
+  ```
 
-Commit the changes to SVN
+# Maybe copy?
+cp 25-$OSG_BRANCH/glideinwms/osg/glideinwms.spec 24-$OSG_BRANCH/glideinwms/osg/glideinwms.spec
+# only for upcoming
+cp 25-$OSG_BRANCH/glideinwms/osg/glideinwms.spec 26-main/glideinwms/osg/glideinwms.spec
+
+
+Commit the changes to Git
 ```
-svn ci -m "GlideinWMS $GWMS_REL OSG24"
+git commit -m "GWMS rel $GWMS_REL" -a
+git push origin main
 ```
 
 #### Use osg-build to complete the OSG release
